@@ -1,0 +1,5 @@
+# requirements.txt
+
+matplotlib
+numpy
+opencv-python
