@@ -1,9 +1,12 @@
+# src/Visualize.py
+
 import matplotlib.pyplot as plt
+import numpy as np
 
 
 class Visualize:
-    def __init__(self, identified_objects, sample_frame_index, video, processor, motion, cc):
-        self.identified_objects = identified_objects
+    def __init__(self, trajectories, sample_frame_index, video, processor, motion, cc):
+        self.trajectories = trajectories
         self.sample_frame_index = sample_frame_index
         self.video = video
         self.processor = processor
@@ -19,9 +22,9 @@ class Visualize:
         plt.imshow(frame, cmap="gray", vmin=0, vmax=1)
 
         # Extract data
-        bx, by = self.identified_objects["bird_centroid"]
-        tx, ty = self.identified_objects["pipe_top_centroid"]
-        bx2, by2 = self.identified_objects["pipe_bottom_centroid"]
+        bx, by = self.trajectories["bird"][self.sample_frame_index]
+        tx, ty = self.trajectories["pipe_top"][self.sample_frame_index]
+        bx2, by2 = self.trajectories["pipe_bottom"][self.sample_frame_index]
 
         # --- BIRD (red star) ---
         plt.scatter([bx], [by], s=120, c="red", marker="*", label="Bird")
@@ -40,7 +43,7 @@ class Visualize:
         plt.show()
 
     def visualize_all_centroids(self, frame, components):
-        plt.figure(figsize=(6, 10))
+        plt.figure(figsize=(6, 8))
         plt.imshow(frame, cmap="gray", vmin=0, vmax=1)
 
         for lb, comp in components.items():
@@ -64,7 +67,6 @@ class Visualize:
         self.show_frame(self.video.frames[self.sample_frame_index], f"Original Grayscale Frame {self.sample_frame_index}")
         self.show_frame(self.processor.frames[self.sample_frame_index], f"Cropped + Smoothed Frame {self.sample_frame_index}")
 
-        self.show_frame(self.motion.diffs[self.sample_frame_index], f"Difference Frame (0→1)")
         self.show_frame(self.motion.masks[self.sample_frame_index], f"Binary Motion Mask (0→1)")
 
         self.visualize_all_centroids(

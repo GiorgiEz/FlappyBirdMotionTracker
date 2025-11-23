@@ -1,3 +1,5 @@
+# src/ComponentGrouper.py
+
 import numpy as np
 from src.KMeans import KMeans
 
@@ -8,25 +10,77 @@ class ComponentGrouper:
         self.bird_min_area = bird_min_area
         self.bird_max_area = bird_max_area
 
-    def extract_features(self, components):
+
+    def track_all_frames(self, components_per_frame_list):
+        """
+        Track bird + top pipe + bottom pipe across all frames, with validation.
+        """
+
+        bird_path = []
+        pipe_top_path = []
+        pipe_bottom_path = []
+
+        # Define valid X range for the bird (Flappy Bird stays fixed horizontally)
+        BIRD_X_MIN = 50
+        BIRD_X_MAX = 90
+
+        for t, comps in enumerate(components_per_frame_list):
+            # If too few components, skip frame
+            if len(comps) < 3:
+                bird_path.append(None)
+                pipe_top_path.append(None)
+                pipe_bottom_path.append(None)
+                continue
+
+            obj = self.identify_objects(comps)
+            bird_cent = obj["bird_centroid"]
+
+            # Reject invalid or missing bird detection
+            if bird_cent is None:
+                bird_path.append(None)
+                pipe_top_path.append(None)
+                pipe_bottom_path.append(None)
+                continue
+
+            bx, by = bird_cent
+
+            # Reject bird detections outside horizontal range
+            if not (BIRD_X_MIN <= bx <= BIRD_X_MAX):
+                bird_path.append(None)
+                pipe_top_path.append(None)
+                pipe_bottom_path.append(None)
+                continue
+
+            # Otherwise append validated points
+            bird_path.append((bx, by))
+            pipe_top_path.append(obj["pipe_top_centroid"])
+            pipe_bottom_path.append(obj["pipe_bottom_centroid"])
+
+        return {
+            "bird": bird_path,
+            "pipe_top": pipe_top_path,
+            "pipe_bottom": pipe_bottom_path
+        }
+
+    def extract_features(self, component):
         """
         Extract [x, y] centroid features for K-Means.
         """
         X = []
         labels = []
 
-        for lb, comp in components.items():
+        for lb, comp in component.items():
             x, y = comp["centroid"]
             X.append([x, y])
             labels.append(lb)
 
         return np.array(X, dtype=np.float32), labels
 
-    def cluster(self, components):
+    def cluster(self, component):
         """
         Run K-Means and group connected components.
         """
-        X, comp_labels = self.extract_features(components)
+        X, comp_labels = self.extract_features(component)
         kmeans = KMeans(k=self.k)
         cluster_labels, cluster_centroids = kmeans.fit(X)
 
@@ -36,27 +90,24 @@ class ComponentGrouper:
 
         return cluster_centroids, cluster_map
 
-    def identify_objects(self, components_per_frame):
+    def identify_objects(self, frame):
         """
-        Identify bird and pipe objects using:
+        Identify bird and pipe objects for one frame using:
         - Vertical K-means clustering
         - Bounding box ratio selection for the bird
         """
 
         # --- Collect features from the first frame ---
-        frame0 = components_per_frame
         centroids = []
         labels = []
 
-        for lb, comp in frame0.items():
+        for lb, comp in frame.items():
             y_centroid = comp["centroid"][1]
             centroids.append([0, y_centroid])  # vertical-only clustering
             labels.append(lb)
 
-        centroids = np.array(centroids, dtype=np.float32)
-
         # --- K-means into 3 vertical groups ---
-        cluster_centers, cluster_map = self.cluster(frame0)
+        cluster_centers, cluster_map = self.cluster(frame)
 
         # Determine which cluster is top, mid, bottom based on y centroid
         sorted_indices = np.argsort(cluster_centers[:, 1])  # ascending by y
@@ -69,7 +120,7 @@ class ComponentGrouper:
         best_score = -1
 
         for lb in cluster_map[mid_cluster]:
-            comp = frame0[lb]
+            comp = frame[lb]
             area = comp["area"]
 
             # Filter by area range first
@@ -91,7 +142,7 @@ class ComponentGrouper:
         if bird_label is None:
             best_area = -1
             for lb in cluster_map[mid_cluster]:
-                comp = frame0[lb]
+                comp = frame[lb]
                 area = comp["area"]
                 if self.bird_min_area <= area <= self.bird_max_area:
                     if area > best_area:
@@ -104,7 +155,7 @@ class ComponentGrouper:
             best_dy = float("inf")
             pipe_midY = cluster_centers[mid_cluster][1]
             for lb in cluster_map[mid_cluster]:
-                y = frame0[lb]["centroid"][1]
+                y = frame[lb]["centroid"][1]
                 dy = abs(y - pipe_midY)
                 if dy < best_dy:
                     best_dy = dy
@@ -112,7 +163,7 @@ class ComponentGrouper:
             bird_label = closest
 
         # --- Extract the centroids of the selected objects ---
-        bird_centroid = frame0[bird_label]["centroid"]
+        bird_centroid = frame[bird_label]["centroid"]
         top_centroid = tuple(cluster_centers[top_cluster])
         bot_centroid = tuple(cluster_centers[bottom_cluster])
 
@@ -128,4 +179,3 @@ class ComponentGrouper:
                 "bottom_cluster": bottom_cluster
             }
         }
-

@@ -1,3 +1,5 @@
+# src/ConnectedComponents.py
+
 import numpy as np
 
 class ConnectedComponents:
@@ -98,7 +100,7 @@ class ConnectedComponents:
         for lb, s in stats.items():
             area, sum_x, sum_y, min_x, max_x, min_y, max_y = s
 
-            if area < 30:
+            if area < 30:  # Removes very small components
                 continue
 
             components[lb] = {
