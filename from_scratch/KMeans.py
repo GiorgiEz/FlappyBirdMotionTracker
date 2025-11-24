@@ -32,7 +32,6 @@ class KMeans:
         self.centroids = self._initialize_centroids(X)
 
         for _ in range(self.max_iter):
-
             # Step 1: assignment
             distances = np.linalg.norm(X[:, None, :] - self.centroids[None, :, :], axis=2)
             labels = np.argmin(distances, axis=1)

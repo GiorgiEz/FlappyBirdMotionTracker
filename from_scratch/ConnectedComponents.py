@@ -1,4 +1,4 @@
-# src/ConnectedComponents.py
+# from_scratch/ConnectedComponents.py
 
 import numpy as np
 

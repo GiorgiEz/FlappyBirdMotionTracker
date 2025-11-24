@@ -1,4 +1,4 @@
-# src/PreprocessVideo.py
+# from_scratch/PreprocessVideo.py
 import numpy as np
 
 

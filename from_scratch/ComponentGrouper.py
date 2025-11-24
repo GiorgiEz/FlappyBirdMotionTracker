@@ -1,7 +1,7 @@
-# src/ComponentGrouper.py
+# from_scratch/ComponentGrouper.py
 
 import numpy as np
-from src.KMeans import KMeans
+from from_scratch.KMeans import KMeans
 
 
 class ComponentGrouper:

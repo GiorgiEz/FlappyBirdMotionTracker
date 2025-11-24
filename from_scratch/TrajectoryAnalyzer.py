@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.signal import savgol_filter
+from from_scratch.SavgolFilterCustom import SavgolFilterCustom
 
 
 class TrajectoryAnalyzer:
@@ -84,8 +84,9 @@ class TrajectoryAnalyzer:
             if win < 5:
                 win = 5
 
-            x_smooth = savgol_filter(x, window_length=win, polyorder=3)
-            y_smooth = savgol_filter(y, window_length=win, polyorder=3)
+            sg = SavgolFilterCustom(window_length=win, polyorder=3)
+            x_smooth = sg.apply(x)
+            y_smooth = sg.apply(y)
 
             traj = np.column_stack((x_smooth, y_smooth))
         except Exception:
