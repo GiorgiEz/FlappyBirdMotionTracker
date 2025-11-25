@@ -10,9 +10,9 @@ from visualize_utils.FrameVisualizer import FrameVisualizer
 from visualize_utils.comparison.ComparisonStore import ComparisonStore
 
 
-def main_built_in():
+def main_built_in(visualizations_root, video_path):
     PROJECT_ROOT = pathlib.Path(__file__).parent
-    VIDEO_PATH = PROJECT_ROOT.parent / "videos" / "FlappyBirdVid480p.mp4"
+    VIDEO_PATH = PROJECT_ROOT.parent / "videos" / video_path
     sample_frame_index = 11
 
     # 1. Load video
@@ -58,19 +58,19 @@ def main_built_in():
     store.store("built_in", "bottom_pipe", bottom_pipe_stats)
 
     # 7. Visualize stats and Frames
-    plotter = Plotter()
+    plotter = Plotter(save_root=visualizations_root)
     plotter.plot_stats(bird_stats, "Bird (Built-In)", subfolder="built_in")
     plotter.plot_stats(top_pipe_stats, "Top Pipe (Built-In)", subfolder="built_in")
     plotter.plot_stats(bottom_pipe_stats, "Bottom Pipe (Built-In)", subfolder="built_in")
 
-    viz = FrameVisualizer()
+    viz = FrameVisualizer(save_root=visualizations_root)
 
     viz.visualize_frame_pipeline(
         index=sample_frame_index,
-        video_frames=loader.frames,  # correct
-        processed_frames=pre.frames,  # correct
-        masks=motion.masks,  # correct
-        components_per_frame=extractor.components_per_frame,  # correct
+        video_frames=loader.frames,
+        processed_frames=pre.frames,
+        masks=motion.masks,
+        components_per_frame=extractor.components_per_frame,
         trajectory_point_triplet=(
             bird_path[sample_frame_index],
             top_pipe_path[sample_frame_index],

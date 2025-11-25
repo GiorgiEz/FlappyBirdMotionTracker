@@ -1,7 +1,7 @@
 # from_scratch/ComponentGrouper.py
 
 import numpy as np
-from from_scratch.KMeans import KMeans
+from from_scratch.KMeansCustom import KMeansCustom
 
 
 class ComponentGrouper:
@@ -81,7 +81,7 @@ class ComponentGrouper:
         Run K-Means and group connected components.
         """
         X, comp_labels = self.extract_features(component)
-        kmeans = KMeans(k=self.k)
+        kmeans = KMeansCustom(k=self.k)
         cluster_labels, cluster_centroids = kmeans.fit(X)
 
         cluster_map = {i: [] for i in range(self.k)}

@@ -11,8 +11,9 @@ class ComparisonPlotter:
     using a 2×2 subplot layout.
     """
 
-    def __init__(self):
+    def __init__(self, save_root: str = "visualizations"):
         self.store = ComparisonStore()
+        self.save_root = save_root
 
     def _add_value_labels(self, ax, bars):
         """Write numeric values above bars."""
@@ -41,7 +42,7 @@ class ComparisonPlotter:
         fs_means = [float(np.mean(fs[s])) for s in stats]
         bi_means = [float(np.mean(bi[s])) for s in stats]
 
-        out_dir = f"visualizations/{save_folder}"
+        out_dir = f"{self.save_root}/{save_folder}"
         os.makedirs(out_dir, exist_ok=True)
 
         fig, axes = plt.subplots(2, 2, figsize=(12, 10))

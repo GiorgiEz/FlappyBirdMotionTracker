@@ -11,9 +11,9 @@ from visualize_utils.Plotter import Plotter
 from visualize_utils.comparison.ComparisonStore import ComparisonStore
 
 
-def main_from_scratch():
+def main_from_scratch(visualizations_root, video_path):
     PROJECT_ROOT = pathlib.Path(__file__).parent.parent
-    VIDEO_PATH = PROJECT_ROOT / "videos" / "FlappyBirdVid480p.mp4"
+    VIDEO_PATH = PROJECT_ROOT / "videos" / video_path
     sample_frame_index = 11
 
     """ 1. Load video + convert to grayscale """
@@ -69,7 +69,7 @@ def main_from_scratch():
     store.store("from_scratch", "bottom_pipe", bottom_pipe_stats)
 
     """ . Visualize """
-    viz = FrameVisualizer()
+    viz = FrameVisualizer(save_root=visualizations_root)
     viz.visualize_frame_pipeline(
         index=sample_frame_index,
         video_frames=video.frames,
@@ -84,7 +84,7 @@ def main_from_scratch():
         subfolder="from_scratch"
     )
 
-    plotter = Plotter()
+    plotter = Plotter(save_root=visualizations_root)
     plotter.plot_stats(bird_stats, "Bird (From Scratch)", subfolder="from_scratch")
     plotter.plot_stats(top_pipe_stats, "Top Pipe (From Scratch)", subfolder="from_scratch")
     plotter.plot_stats(bottom_pipe_stats, "Bottom Pipe (From Scratch)", subfolder="from_scratch")

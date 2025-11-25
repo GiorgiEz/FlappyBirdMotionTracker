@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class KMeans:
+class KMeansCustom:
     def __init__(self, k=3, max_iter=100, tol=1e-4, random_state=0):
         self.k = k
         self.max_iter = max_iter
