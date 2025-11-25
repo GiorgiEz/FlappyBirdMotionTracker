@@ -1,3 +1,5 @@
+# built_in/main_built_in.py
+
 import pathlib
 from built_in.VideoLoader import VideoLoader
 from built_in.Preprocessor import Preprocessor
@@ -11,30 +13,32 @@ from visualize_utils.comparison.ComparisonStore import ComparisonStore
 
 
 def main_built_in(visualizations_root, video_path):
+    """ Pipeline to run the Built-in implementation of motion tracking algorithm """
+
     PROJECT_ROOT = pathlib.Path(__file__).parent
     VIDEO_PATH = PROJECT_ROOT.parent / "videos" / video_path
     sample_frame_index = 11
 
-    # 1. Load video
-    print("BUILT IN IMPLEMENTATION: ")
+    """ 1. Load video """
+    print("\nBUILT IN IMPLEMENTATION: ")
     loader = VideoLoader(str(VIDEO_PATH))
     loader.load_gray()
     fps = loader.fps
 
-    # 2. Preprocess frames
+    """ 2. Preprocess frames """
     pre = Preprocessor(loader.frames)
     pre.auto_crop()
     pre.horizontal_smooth(ksize=5)
 
-    # 3. Motion detection using built-in background subtractor
+    """ 3. Motion detection using built-in background subtractor """
     motion = MotionDetector(pre.frames)
     motion.compute(thresh=50)
 
-    # 4. Connected components using cv2.connectedComponentsWithStats
+    """ 4. Connected components using cv2.connectedComponentsWithStats """
     extractor = ComponentExtractor(motion.masks, min_area=30)
     extractor.compute()
 
-    # 5. Group objects with sklearn KMeans
+    """ 5. Group objects with sklearn KMeans """
     grouper = ObjectGrouper(k=3, bird_x_min=50, bird_x_max=90)
     trajectories = grouper.track_all_frames(extractor.components_per_frame)
 
@@ -45,7 +49,7 @@ def main_built_in(visualizations_root, video_path):
     print(f"Total tracked frames: {len(bird_path)}")
     print(f"Sample bird point at frame {sample_frame_index}:", bird_path[sample_frame_index])
 
-    # 6. Built-in trajectory analysis (Savitzky–Golay + finite differences)
+    """ 6. Built-in trajectory analysis (Savitzky–Golay + finite differences) """
     analyzer = TrajectoryAnalyzerBuiltIn(fps)
 
     bird_stats = analyzer.compute(bird_path, smooth=True)
@@ -57,7 +61,7 @@ def main_built_in(visualizations_root, video_path):
     store.store("built_in", "top_pipe", top_pipe_stats)
     store.store("built_in", "bottom_pipe", bottom_pipe_stats)
 
-    # 7. Visualize stats and Frames
+    """ 7. Visualize stats and Frames """
     plotter = Plotter(save_root=visualizations_root)
     plotter.plot_stats(bird_stats, "Bird (Built-In)", subfolder="built_in")
     plotter.plot_stats(top_pipe_stats, "Top Pipe (Built-In)", subfolder="built_in")

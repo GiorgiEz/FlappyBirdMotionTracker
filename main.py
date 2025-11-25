@@ -5,6 +5,8 @@ from visualize_utils.comparison.ComparisonPlotter import ComparisonPlotter
 
 
 if __name__ == "__main__":
+    """ Main pipeline to run both built-in and from-scratch implementations """
+
     visualizations_root = "visualizations"
     video_path = "FlappyBirdVid480p.mp4"
 
@@ -12,4 +14,4 @@ if __name__ == "__main__":
     main_built_in(visualizations_root, video_path)
 
     plotter = ComparisonPlotter(save_root=visualizations_root)
-    plotter.plot_all()
+    plotter.plot_all_comparisons()

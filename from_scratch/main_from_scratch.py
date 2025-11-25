@@ -1,4 +1,5 @@
 # from_scratch/main_from_scratch.py
+
 import pathlib
 from from_scratch.Video import Video
 from from_scratch.PreprocessVideo import PreprocessVideo
@@ -12,6 +13,8 @@ from visualize_utils.comparison.ComparisonStore import ComparisonStore
 
 
 def main_from_scratch(visualizations_root, video_path):
+    """ Pipeline to run the From-Scratch implementation of motion tracking algorithm """
+
     PROJECT_ROOT = pathlib.Path(__file__).parent.parent
     VIDEO_PATH = PROJECT_ROOT / "videos" / video_path
     sample_frame_index = 11

@@ -22,9 +22,7 @@ class KMeansCustom:
         return X[indices].copy()
 
     def fit(self, X):
-        """
-        X: numpy array shape (n_samples, n_features)
-        """
+        """ X: numpy array shape (n_samples, n_features) """
         if X.shape[0] < self.k:
             raise ValueError("Not enough components to cluster")
 
@@ -57,8 +55,6 @@ class KMeansCustom:
         return labels, self.centroids
 
     def predict(self, X):
-        """
-        Assign labels based on trained centroids.
-        """
+        """ Assign labels based on trained centroids. """
         distances = np.linalg.norm(X[:, None, :] - self.centroids[None, :, :], axis=2)
         return np.argmin(distances, axis=1)

@@ -16,14 +16,13 @@ The goal is to estimate **speed**, **acceleration**, **jerk**, and **jounce** fo
 # Table of Contents
 
 * [1. Project Overview](#1-project-overview)
-* [2. Directory Structure](#2-directory-structure)
+* [2. Visualizations Structure](#2-visualizations-structure)
 * [3. From-Scratch Pipeline](#3-from-scratch-pipeline)
 * [4. Built-In Pipeline](#4-built-in-pipeline)
 * [5. Comparisons](#5-comparisons)
 * [6. Failure Case](#6-failure-case)
 * [7. How to Run](#7-how-to-run)
 * [8. Results Overview](#8-results-overview)
-* [9. Notes](#9-notes)
 
 ---
 
@@ -71,7 +70,7 @@ The built-in version is significantly **faster** and **more stable**.
 
 ---
 
-# 2. Directory Structure
+# 2. Visualizations Structure
 
 ```
 visualizations/
@@ -90,8 +89,11 @@ visualizations/
 
 visualizations_failure/
     built_in/
-    from_scratch/
+        ...
     comparisons/
+        ...
+    from_scratch/
+        ...
 ```
 
 * `visualizations/` → output plots from **normal (working) videos**
@@ -123,13 +125,9 @@ This pipeline recreates computer vision fundamentals manually, including:
 
 ### Output example (from_scratch)
 
-Place your images here:
-
-```
-![Bird Stats From Scratch](visualizations/from_scratch/bird_stats.png)
-![Top Pipe Stats From Scratch](visualizations/from_scratch/top_pipe_stats.png)
-![Bottom Pipe Stats From Scratch](visualizations/from_scratch/bottom_pipe_stats.png)
-```
+![Bird Stats From Scratch](visualizations/from_scratch/Bird_(From_Scratch)_stats.png)
+![Top Pipe Stats From Scratch](visualizations/from_scratch/Top_Pipe_(From_Scratch)_stats.png)
+![Bottom Pipe Stats From Scratch](visualizations/from_scratch/Bottom_Pipe_(From_Scratch)_stats.png)
 
 ---
 
@@ -155,15 +153,53 @@ This version is **much faster**, more robust, and more accurate.
 
 ### Output example (built_in)
 
-```
-![Bird Stats Built-In](visualizations/built_in/bird_stats.png)
-![Top Pipe Stats Built-In](visualizations/built_in/top_pipe_stats.png)
-![Bottom Pipe Stats Built-In](visualizations/built_in/bottom_pipe_stats.png)
-```
+![Bird Stats Built-In](visualizations/built_in/Bird_(Built-In)_stats.png)
+![Top Pipe Stats Built-In](visualizations/built_in/Top_Pipe_(Built-In)_stats.png)
+![Bottom Pipe Stats Built-In](visualizations/built_in/Bottom_Pipe_(Built-In)_stats.png)
 
 ---
 
 # 5. Comparisons
+
+Motion Mask Comparison (Frame 11)
+<table>
+<tr>
+<td align="center"><b>From Scratch</b></td>
+<td align="center"><b>Built-In</b></td>
+</tr>
+<tr>
+<td><img src="visualizations/from_scratch/frame_11_mask.png" width="95%"></td>
+<td><img src="visualizations/built_in/frame_11_mask.png" width="95%"></td>
+</tr>
+</table>
+
+Centroids Comparison (Frame 11)
+<table>
+<tr>
+<td align="center"><b>From Scratch</b></td>
+<td align="center"><b>Built-In</b></td>
+</tr>
+<tr>
+<td><img src="visualizations/from_scratch/frame_11_cc_centroids.png" width="95%"></td>
+<td><img src="visualizations/built_in/frame_11_cc_centroids.png" width="95%"></td>
+</tr>
+</table>
+
+Clustered Objects Comparison (Frame 11)
+<table>
+<tr>
+<td align="center"><b>From Scratch</b></td>
+<td align="center"><b>Built-In</b></td>
+</tr>
+<tr>
+<td><img src="visualizations/from_scratch/frame_11_detected_objects.png" width="95%"></td>
+<td><img src="visualizations/built_in/frame_11_detected_objects.png" width="95%"></td>
+</tr>
+</table>
+
+From Scratch implementation produces cleaner component maps and fewer false positives.
+Built in implementation detects more components due to higher sensitivity.
+Both implementations succeed detecting the motion and objects in the video.
 
 To compare the two implementations, we generate four bar plots:
 
@@ -179,19 +215,14 @@ Each bar plot shows:
 
 For each object.
 
-Example:
-
-```
 ![Bird Comparison](visualizations/comparisons/bird_comparison.png)
 ![Top Pipe Comparison](visualizations/comparisons/top_pipe_comparison.png)
 ![Bottom Pipe Comparison](visualizations/comparisons/bottom_pipe_comparison.png)
-```
 
 ---
 
 # 6. Failure Case
-
-To demonstrate where the pipeline breaks, we modified the game to include:
+To demonstrate where the pipeline breaks, I modified the game to include:
 
 * Moving clouds (parallax layers)
 * Rain particle system
@@ -207,30 +238,37 @@ This breaks:
 
 We provide failure visualizations:
 
-```
-![Bird Failure](visualizations_failure/from_scratch/bird_stats.png)
-![Comparison Failure](visualizations_failure/comparisons/bird_comparison.png)
-```
+Clustered Objects Comparison (Frame 11)
+<table>
+<tr>
+<td align="center"><b>From Scratch</b></td>
+<td align="center"><b>Built-In</b></td>
+</tr>
+<tr>
+<td><img src="visualizations_failure/from_scratch/frame_11_detected_objects.png" width="95%"></td>
+<td><img src="visualizations_failure/built_in/frame_11_detected_objects.png" width="95%"></td>
+</tr>
+</table>
 
-This clearly shows the limitations of the from-scratch pipeline and even stresses the built-in version.
+Here we can clearly see that both built-in and from-scratch implementations gets the objects wrong, even tho
+built-in implementation holds better it still has tracking issues.
+
+![Comparison Failure](visualizations_failure/comparisons/bird_comparison.png)
+
+This clearly shows that even the average statistics are higher of the tracked objects, 
+meaning this algorithm doesn't work as well for the video with higher visual noise.
 
 ---
 
 # 7. How to Run
 
-### From Scratch
+Inside main.py make sure visualization_root and video_path are initialized with correct values, then run it:
 
 ```
 python main.py
 ```
 
-### Built In
-
-```
-python built_in_main.py
-```
-
-Both produce:
+Producing:
 
 * Per-frame statistics
 * Averages
@@ -247,7 +285,7 @@ Both produce:
 
 ### Accuracy
 
-* Built-in is more stable
+* Built-in is more stable with speed and acceleration, but provides higher results with jerk and jounce
 * From-scratch produces acceptable but noisier trajectories
 
 ### Failure Case
@@ -256,18 +294,3 @@ Both produce:
 * This is expected: frame differencing cannot isolate moving objects in a moving background
 
 ---
-
-# 9. Notes
-
-* All comparisons are generated automatically using `ComparisonStore` and `ComparisonPlotter`
-* Visualization directories are created dynamically
-* You can replace the gameplay video to test other motion patterns
-
----
-
-If you want, I can also generate:
-
-✔ A PDF version
-✔ A LaTeX version
-✔ A GitHub-styled README with badges
-✔ A flowchart diagram of the entire pipeline

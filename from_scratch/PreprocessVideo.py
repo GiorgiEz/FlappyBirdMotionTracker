@@ -30,9 +30,7 @@ class PreprocessVideo:
         self.frames = [f[:, left:right] for f in self.frames]
 
     def smooth_frames_horizontal(self, kernel_size: int = 5):
-        """
-        Apply fast horizontal smoothing to all frames in self.frames.
-        """
+        """ Apply fast horizontal smoothing to all frames in self.frames. """
         if kernel_size % 2 == 0:
             raise ValueError("kernel_size must be odd")
 

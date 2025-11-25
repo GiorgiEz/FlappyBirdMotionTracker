@@ -13,9 +13,7 @@ class Preprocessor:
         self.frames = frames
 
     def auto_crop(self, threshold: float = 0.02) -> None:
-        """
-        Remove vertical black bars using column brightness.
-        """
+        """ Remove vertical black bars using column brightness. """
         frame = self.frames[0]
         col_mean = frame.mean(axis=0)
         mask = col_mean > threshold
@@ -32,9 +30,7 @@ class Preprocessor:
         print(f"[Preprocessor] Cropped frame shape: {self.frames[0].shape}")
 
     def horizontal_smooth(self, ksize: int = 5) -> None:
-        """
-        Fast 1D horizontal smoothing using OpenCV filter2D.
-        """
+        """ Fast 1D horizontal smoothing using OpenCV filter2D. """
         if ksize <= 1:
             return
 

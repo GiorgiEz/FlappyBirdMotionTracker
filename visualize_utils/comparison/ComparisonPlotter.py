@@ -71,6 +71,6 @@ class ComparisonPlotter:
 
         print(f"Saved comparison plot: {save_path}")
 
-    def plot_all(self):
+    def plot_all_comparisons(self):
         for obj in ["bird", "top_pipe", "bottom_pipe"]:
             self.plot_comparison(obj)

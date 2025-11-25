@@ -15,9 +15,7 @@ class Plotter:
         self.save_root = save_root
 
     def ensure_dir(self, subdir: str) -> str:
-        """
-        Create subdirectories under visualization root.
-        """
+        """ Create subdirectories under visualization root. """
         full = os.path.join(self.save_root, subdir)
         os.makedirs(full, exist_ok=True)
         return full

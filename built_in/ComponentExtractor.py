@@ -14,9 +14,7 @@ class ComponentExtractor:
 
     def compute(self) -> None:
         for idx, mask in enumerate(self.masks):
-            num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(
-                mask, connectivity=8
-            )
+            num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(mask, connectivity=8)
 
             comps: dict[int, dict] = {}
             # Label 0 = background

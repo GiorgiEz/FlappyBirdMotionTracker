@@ -10,7 +10,6 @@ class ComponentGrouper:
         self.bird_min_area = bird_min_area
         self.bird_max_area = bird_max_area
 
-
     def track_all_frames(self, components_per_frame_list):
         """
         Track bird + top pipe + bottom pipe across all frames, with validation.
@@ -77,9 +76,7 @@ class ComponentGrouper:
         return np.array(X, dtype=np.float32), labels
 
     def cluster(self, component):
-        """
-        Run K-Means and group connected components.
-        """
+        """ Run K-Means and group connected components. """
         X, comp_labels = self.extract_features(component)
         kmeans = KMeansCustom(k=self.k)
         cluster_labels, cluster_centroids = kmeans.fit(X)
@@ -97,7 +94,7 @@ class ComponentGrouper:
         - Bounding box ratio selection for the bird
         """
 
-        # --- Collect features from the first frame ---
+        # Collect features from the first frame
         centroids = []
         labels = []
 
@@ -106,7 +103,7 @@ class ComponentGrouper:
             centroids.append([0, y_centroid])  # vertical-only clustering
             labels.append(lb)
 
-        # --- K-means into 3 vertical groups ---
+        # K-means into 3 vertical groups
         cluster_centers, cluster_map = self.cluster(frame)
 
         # Determine which cluster is top, mid, bottom based on y centroid
@@ -115,7 +112,7 @@ class ComponentGrouper:
         mid_cluster = sorted_indices[1]
         bottom_cluster = sorted_indices[2]
 
-        # --- Identify the bird inside the middle cluster ---
+        # Identify the bird inside the middle cluster
         bird_label = None
         best_score = -1
 
@@ -162,12 +159,12 @@ class ComponentGrouper:
                     closest = lb
             bird_label = closest
 
-        # --- Extract the centroids of the selected objects ---
+        # Extract the centroids of the selected objects
         bird_centroid = frame[bird_label]["centroid"]
         top_centroid = tuple(cluster_centers[top_cluster])
         bot_centroid = tuple(cluster_centers[bottom_cluster])
 
-        # --- Return final result ---
+        # Return final result
         return {
             "bird_label": bird_label,
             "bird_centroid": bird_centroid,
