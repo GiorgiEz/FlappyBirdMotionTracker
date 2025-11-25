@@ -1,5 +1,5 @@
 import numpy as np
-from scipy.signal import savgol_filter
+from from_scratch.SavgolFilterCustom import SavgolFilterCustom
 
 
 class TrajectoryAnalyzer:
@@ -34,7 +34,7 @@ class TrajectoryAnalyzer:
         traj = []
         last = None
 
-        # --- 2. Convert Nones → previous valid value ---
+        # 2. Convert Nones → previous valid value
         for p in trajectory:
             if p is None:
                 if last is None:
@@ -60,7 +60,7 @@ class TrajectoryAnalyzer:
                     else:
                         traj.append(last.copy())
 
-        # --- 3. Final cleanup of Nones ---
+        # 3. Final cleanup of Nones
         cleaned = []
         last = None
         for p in traj:
@@ -75,7 +75,7 @@ class TrajectoryAnalyzer:
 
         traj = np.array(cleaned, dtype=np.float32)
 
-        # --- 4. Apply Savitzky–Golay smoothing to x & y separately ---
+        # 4. Apply Savitzky–Golay smoothing to x & y separately
         try:
             x = traj[:, 0]
             y = traj[:, 1]
@@ -84,14 +84,15 @@ class TrajectoryAnalyzer:
             if win < 5:
                 win = 5
 
-            x_smooth = savgol_filter(x, window_length=win, polyorder=3)
-            y_smooth = savgol_filter(y, window_length=win, polyorder=3)
+            sg = SavgolFilterCustom(window_length=win, polyorder=3)
+            x_smooth = sg.apply(x)
+            y_smooth = sg.apply(y)
 
             traj = np.column_stack((x_smooth, y_smooth))
         except Exception:
             pass
 
-        # --- 5. Derivatives (finite differences * FPS) ---
+        # 5. Derivatives (finite differences * FPS)
         try:
             vel = self._finite_diff_abs(traj)
             acc = self._finite_diff_abs(vel)
@@ -105,7 +106,7 @@ class TrajectoryAnalyzer:
                 "jounce": None,
             }
 
-        # --- 6. Convert to magnitudes ---
+        # 6. Convert to magnitudes
         speed = np.linalg.norm(vel, axis=1)
         accel_mag = np.linalg.norm(acc, axis=1)
         jerk_mag = np.linalg.norm(jerk, axis=1)

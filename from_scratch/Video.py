@@ -1,4 +1,4 @@
-# src/Video.py
+# from_scratch/Video.py
 
 import cv2
 import numpy as np

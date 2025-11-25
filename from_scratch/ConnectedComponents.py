@@ -1,4 +1,4 @@
-# src/ConnectedComponents.py
+# from_scratch/ConnectedComponents.py
 
 import numpy as np
 
@@ -34,7 +34,7 @@ class ConnectedComponents:
 
         current_label = 1
 
-        # ---- FIRST PASS ----
+        # FIRST PASS
         for y in range(H):
             row_labels = labels[y]
             row_mask = mask[y]
@@ -70,8 +70,7 @@ class ConnectedComponents:
                         row_labels[x] = small
                         union(small, large)
 
-        # ---- SECOND PASS: resolve final labels + accumulate component stats ----
-        # stats[label] = [area, sum_x, sum_y, min_x, max_x, min_y, max_y]
+        # SECOND PASS: resolve final labels + accumulate component stats
         stats = {}
 
         for y in range(H):

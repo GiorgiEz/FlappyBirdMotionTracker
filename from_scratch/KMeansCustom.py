@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class KMeans:
+class KMeansCustom:
     def __init__(self, k=3, max_iter=100, tol=1e-4, random_state=0):
         self.k = k
         self.max_iter = max_iter
@@ -22,9 +22,7 @@ class KMeans:
         return X[indices].copy()
 
     def fit(self, X):
-        """
-        X: numpy array shape (n_samples, n_features)
-        """
+        """ X: numpy array shape (n_samples, n_features) """
         if X.shape[0] < self.k:
             raise ValueError("Not enough components to cluster")
 
@@ -32,7 +30,6 @@ class KMeans:
         self.centroids = self._initialize_centroids(X)
 
         for _ in range(self.max_iter):
-
             # Step 1: assignment
             distances = np.linalg.norm(X[:, None, :] - self.centroids[None, :, :], axis=2)
             labels = np.argmin(distances, axis=1)
@@ -58,8 +55,6 @@ class KMeans:
         return labels, self.centroids
 
     def predict(self, X):
-        """
-        Assign labels based on trained centroids.
-        """
+        """ Assign labels based on trained centroids. """
         distances = np.linalg.norm(X[:, None, :] - self.centroids[None, :, :], axis=2)
         return np.argmin(distances, axis=1)

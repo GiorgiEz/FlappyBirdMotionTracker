@@ -1,4 +1,4 @@
-# src/MotionDetection.py
+# from_scratch/MotionDetection.py
 
 import numpy as np
 
